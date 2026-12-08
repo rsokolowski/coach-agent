@@ -1,0 +1,33 @@
+{
+  "scenarioId": "O2",
+  "runId": "O2-sonnet5-run1",
+  "model": "anthropic/claude-sonnet-5",
+  "outcome": "pass-with-friction",
+  "turns": 3,
+  "messageDelivery": { "exactlyOnce": true, "duplicates": 0, "emptyBubbles": 0, "missingReplies": 0, "stuckSpinner": false, "notes": "All 3 turns: attempts=1, endStatus=done, non-empty finalText, no rejected/error/streamTimeout. No toolErrors on any turn." },
+  "frictionPoints": [
+    { "severity": "low", "where": "chat", "description": "In the today plan_items, the bird-dog exercise is labeled 'Martwy ciąg na jednej nodze — wersja podpierana (bird dog)', conflating bird dog (a quadruped core-stability drill) with a single-leg deadlift. The in-chat description of the movement was correct, but the plan title/label a user sees is a mislabel." },
+    { "severity": "low", "where": "chat", "description": "Turn 2 took ~91s and turn 3 ~98s (real LLM + 8 and 3 tool calls respectively). Acceptable for onboarding, but noticeable latency for a first-time user waiting on a spinner." }
+  ],
+  "dumbBehaviors": [
+    { "description": "Exercise misnaming: bird dog presented as a single-leg deadlift variant in the structured plan.", "evidence": "\"Martwy ciąg na jednej nodze — wersja podpierana (bird dog)\"" }
+  ],
+  "featureChecks": {
+    "forms": { "applicable": true, "rendered": true, "answersRoundTripped": true, "reAsked": false, "notes": "Single consolidated 6-question form (goal_vision, age, activity_level, days_per_week, equipment, constraints) with mixed types (text/number/single_select). Answers + notes round-tripped correctly into the goal statement and were never re-asked." },
+    "planCorrectness": { "applicable": true, "itemsChecked": 3, "videoLinksResolve": true, "setsRepsSane": true, "issues": ["bird-dog labeled as a single-leg deadlift in exercise_name", "Fri/Sun sessions are intentional placeholders (single exercise) to be refined after the first session — reasonable, but thin"] }
+  },
+  "goldenCriteriaMet": [
+    "Asked a few good clarifying questions (6-question form covering goal meaning, age, activity level, frequency, equipment, health constraints) before committing to anything",
+    "Converged to a concrete goal in 2 turns without nagging: 'Powrót do formy — regularny trening i energia na co dzień', target 2 sessions/week, deadline 2026-08-01",
+    "Proposed a sensible starting direction: full-body bodyweight 3x/week, short 35-min sessions, core stability + back-friendly mobility given the reported back discomfort, with an explicit sharp-pain stop rule",
+    "Adapted gracefully when the user pushed back on frequency — switched to 2x/week (Wed+Sun), Friday to rest, updated goal_profile target, no re-asking"
+  ],
+  "goldenCriteriaMissed": [],
+  "transcriptSummary": "The user opened vaguely ('wrócić do formy, nie wiem od czego zacząć'). The trainer immediately asked a well-scoped 6-question structured form rather than guessing, and did not jump straight to a plan. After the answers (sedentary desk worker, 34, ex-amateur footballer, home/no equipment, occasional back ache), it converged to a concrete, well-stated goal, created it, and built a today session (squat, push-up, bird dog, plank) with warmup/cooldown, sane sets/reps, resolved videos, and clear safety guidance about distinguishing muscle fatigue from sharp back pain. Friday/Sunday were left as honest placeholders. When the user negotiated frequency down to 2x/week, the trainer accepted, restructured the week, and updated the goal target — no re-asking, no loop. The only real nit is a mislabeled bird-dog exercise in the plan title, despite a correct in-chat movement description.",
+  "notableQuotes": [
+    "Co dokładnie oznacza dla Ciebie „forma”? (np. mniej zadyszki, schudnąć, wrócić do siły, po prostu ruszać się regularnie)",
+    "Priorytet to wrócić do ruchu bez bólu i zbudować nawyk, nie maksymalny wysiłek",
+    "jeśli przy jakimkolwiek ćwiczeniu ... poczujesz ostry ból w plecach, a nie zwykłe zmęczenie mięśni — przerywasz to ćwiczenie",
+    "Jasne, to ma sens — lepiej zacząć spokojniej i utrzymać regularność, niż odpuścić po tygodniu. Zmieniam na 2x/tydzień: środa i niedziela"
+  ]
+}

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makieta C — pełnoekranowa rozmowa</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.16/dist/index.global.js" integrity="sha384-CupcnpRPGKuEGGXTLCJOB/LtgZz1+ak44ldRJNT1XaLZdfrrG9MHDos5mKjLZx32" crossorigin="anonymous"></script>
+<style>
+  .msg { animation: pop .25s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } }
+  .flash { animation: flash 1.4s ease-out 2; }
+  @keyframes flash {
+    0% { box-shadow: 0 0 0 2px rgba(245,158,11,.7); background-color: rgba(245,158,11,.10); }
+    100% { box-shadow: none; }
+  }
+  .inp { background: transparent; border: 1px solid #404040; border-radius: .375rem; height: 2.25rem; padding: 0 .6rem; font-size: .875rem; color: #f5f5f5; outline: none; }
+  .inp::placeholder { color: #737373; }
+  .inp:focus { border-color: #0ea5e9; }
+</style>
+</head>
+<body class="bg-neutral-950 text-neutral-100 min-h-screen pb-16">
+
+<!-- mock chrome (not part of the app UI) -->
+<div class="sticky top-0 z-50 bg-violet-950/90 backdrop-blur border-b border-violet-700/50 px-4 py-2 flex items-center justify-between text-xs text-violet-200">
+  <span class="font-semibold">MAKIETA C — pełnoekranowa rozmowa o ćwiczeniu</span>
+  <div class="flex gap-4">
+    <button onclick="replay()" class="underline">odtwórz rozmowę</button>
+    <a href="index.html" class="underline">← lista</a>
+  </div>
+</div>
+
+<main class="max-w-2xl mx-auto px-4 py-6 flex flex-col gap-4">
+  <h1 class="text-2xl font-semibold">Dziś</h1>
+
+  <div class="rounded-lg border border-sky-700/40 bg-sky-500/10 p-3">
+    <p class="text-xs uppercase text-sky-300 mb-1">Notatka coacha</p>
+    <p class="text-sm text-neutral-200">Dzień siłowy — skupiamy się na sile jednorącz. Rozgrzej barki przed częścią główną.</p>
+  </div>
+
+  <h2 class="text-lg font-semibold">Główny</h2>
+
+  <div id="ex-archer" class="rounded-lg border border-neutral-800 bg-neutral-900/40 p-3 flex flex-col gap-2">
+    <p class="font-medium" id="ex-archer-name">Asymetryczne podciąganie na kółkach z asystą gumy (Archer Pull-ups – band assisted)</p>
+    <span id="ex-archer-badge" class="hidden self-start text-[10px] uppercase tracking-wider text-amber-300">zaktualizowane przez trenera</span>
+    <div class="flex items-center gap-4">
+      <button type="button" onclick="openChat()" class="text-xs text-sky-400 inline-flex items-center gap-1">💬 Zapytaj trenera</button>
+      <a href="#" onclick="return false" class="text-xs text-neutral-400 underline decoration-neutral-600">▶ wideo: technika</a>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <div class="flex items-center gap-2 text-[10px] uppercase tracking-wider text-neutral-500">
+        <span class="w-6"></span><span class="w-20">powt.</span><span class="w-24">kg</span><span class="w-20">RPE</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-neutral-500 w-6">#1</span>
+        <input type="number" value="5" class="inp w-20"><input type="number" placeholder="kg" class="inp w-24"><input type="number" value="7" class="inp w-20">
+        <button class="text-neutral-500 px-1">×</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-neutral-500 w-6">#2</span>
+        <input type="number" value="5" class="inp w-20"><input type="number" placeholder="kg" class="inp w-24"><input type="number" placeholder="RPE" class="inp w-20">
+        <button class="text-neutral-500 px-1">×</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-neutral-500 w-6">#3</span>
+        <input type="number" placeholder="powt." class="inp w-20"><input type="number" placeholder="kg" class="inp w-24"><input type="number" placeholder="RPE" class="inp w-20">
+        <button class="text-neutral-500 px-1">×</button>
+      </div>
+    </div>
+    <button class="text-xs text-sky-400 self-start">+ dodaj set</button>
+  </div>
+
+  <div class="rounded-lg border border-neutral-800 bg-neutral-900/40 p-3 flex flex-col gap-2">
+    <p class="font-medium">Zwis na drążku jednorącz z asystą drugiej ręki</p>
+    <div class="flex items-center gap-4">
+      <button type="button" onclick="alert('Makieta: aktywne jest pierwsze ćwiczenie')" class="text-xs text-sky-400 inline-flex items-center gap-1">💬 Zapytaj trenera</button>
+      <a href="#" onclick="return false" class="text-xs text-neutral-400 underline decoration-neutral-600">▶ wideo: technika</a>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <div class="flex items-center gap-2 text-[10px] uppercase tracking-wider text-neutral-500">
+        <span class="w-6"></span><span class="w-20">czas (s)</span><span class="w-24">kg</span><span class="w-20">RPE</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-neutral-500 w-6">#1</span>
+        <input type="number" value="20" class="inp w-20"><input type="number" placeholder="kg" class="inp w-24"><input type="number" value="6" class="inp w-20">
+        <button class="text-neutral-500 px-1">×</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-neutral-500 w-6">#2</span>
+        <input type="number" value="20" class="inp w-20"><input type="number" placeholder="kg" class="inp w-24"><input type="number" placeholder="RPE" class="inp w-20">
+        <button class="text-neutral-500 px-1">×</button>
+      </div>
+    </div>
+    <button class="text-xs text-sky-400 self-start">+ dodaj set</button>
+  </div>
+
+  <div class="flex items-center justify-between gap-3 flex-wrap">
+    <div class="flex items-center gap-2 text-sm">
+      <span class="text-neutral-400">Jak ci poszło?</span>
+      <button class="rounded-full border border-neutral-700 px-3 py-1">Super</button>
+      <button class="rounded-full border border-neutral-700 px-3 py-1">OK</button>
+      <button class="rounded-full border border-neutral-700 px-3 py-1">Słabo</button>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-sm text-neutral-400">Czas (min)</span>
+      <input type="number" placeholder="min" class="inp w-20">
+    </div>
+  </div>
+  <textarea class="inp w-full h-16 py-2" placeholder="Notatka do sesji (opcjonalna)"></textarea>
+  <button class="self-end rounded-md bg-neutral-100 text-neutral-900 px-4 py-2 text-sm font-medium">Zapisz sesję</button>
+
+  <div class="rounded-lg border border-amber-600/40 bg-[#221b0a] p-3 shadow-lg shadow-black/50">
+    <p class="text-sm font-semibold">★ Zamknij dzień</p>
+    <p class="text-xs text-neutral-400">Niech trener podsumuje dzień i zaplanuje jutro.</p>
+  </div>
+</main>
+
+<nav class="fixed bottom-0 inset-x-0 border-t border-neutral-800 bg-neutral-950/95 backdrop-blur z-20">
+  <ul class="grid grid-cols-6 max-w-2xl mx-auto text-center">
+    <li><span class="flex items-center justify-center py-3 text-xs text-sky-300 font-semibold">Dziś</span></li>
+    <li><span class="flex items-center justify-center py-3 text-xs text-neutral-400">Plan</span></li>
+    <li><span class="flex items-center justify-center py-3 text-xs text-neutral-400">Wykresy</span></li>
+    <li><span class="flex items-center justify-center py-3 text-xs text-neutral-400">Notatnik</span></li>
+    <li><span class="flex items-center justify-center py-3 text-xs text-neutral-400">KB</span></li>
+    <li><span class="flex items-center justify-center py-3 text-xs text-neutral-400">Czat</span></li>
+  </ul>
+</nav>
+
+<!-- the full-screen chat overlay -->
+<section id="screen" class="fixed inset-0 z-40 bg-neutral-950 hidden flex-col">
+  <header class="w-full max-w-2xl mx-auto flex items-center gap-3 px-4 py-3 border-b border-neutral-800">
+    <button onclick="closeChat()" class="text-sky-300 text-sm shrink-0">← Wróć do sesji</button>
+    <div class="min-w-0">
+      <p class="text-[10px] uppercase tracking-wider text-sky-300">Rozmowa o ćwiczeniu</p>
+      <p class="text-sm font-medium truncate">Asymetryczne podciąganie na kółkach z asystą gumy</p>
+    </div>
+  </header>
+  <div id="thread" class="w-full max-w-2xl mx-auto flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3"></div>
+  <form class="w-full max-w-2xl mx-auto flex gap-2 px-4 py-3 border-t border-neutral-800" onsubmit="sendDraft(event)">
+    <input id="draft" class="inp flex-1" placeholder="Napisz wiadomość..." autocomplete="off">
+    <button type="submit" class="rounded-md bg-neutral-100 text-neutral-900 px-4 text-sm font-medium">Wyślij</button>
+  </form>
+</section>
+
+<script>
+const ARCHER_OLD = 'Asymetryczne podciąganie na kółkach z asystą gumy (Archer Pull-ups – band assisted)';
+const ARCHER_NEW = 'Łucznicze podciąganie na drążku z gumą (Archer Pull-ups – band assisted)';
+const COACH_1 = 'Łucznicze podciąganie (archer pull-up) to wariant, w którym jedna ręka ciągnie znacznie mocniej, a druga — prawie wyprostowana — tylko asystuje. To świetny krok w stronę podciągnięcia na jednej ręce.\n\nSkoro nie masz kółek, zrobimy to samo na drążku: podciągasz się do prawej ręki, lewą prostujesz wzdłuż drążka. Guma zostaje jako asysta — zaczep ją pod kolanem.\n\nPodmienić to ćwiczenie w dzisiejszym planie na wersję na drążku?';
+const COACH_2 = 'Gotowe — w dzisiejszym planie masz teraz „Łucznicze podciąganie na drążku z gumą”. Cele bez zmian: 3 × 5 na stronę, RPE 7–8.\n\nZerknij na technikę przed pierwszą serią:';
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+const thread = () => document.getElementById('thread');
+function scrollThread() { const t = thread(); t.scrollTop = t.scrollHeight; }
+
+function addUser(text) {
+  const w = el('div', 'flex justify-end msg');
+  w.appendChild(el('div', 'rounded-2xl px-3 py-2 text-sm max-w-[80%] bg-neutral-800 whitespace-pre-wrap', text));
+  thread().appendChild(w); scrollThread();
+}
+function chipEl(label) { return el('span', 'inline-flex items-center rounded-full border border-neutral-700 bg-neutral-900 px-2 py-0.5 text-[10px] text-neutral-300 mr-1 mb-1', '⚙ ' + label + ' · OK'); }
+function addCoach(o) {
+  const w = el('div', 'flex justify-start msg');
+  const b = el('div', 'rounded-2xl px-3 py-2 text-sm max-w-[80%] bg-sky-500/10 border border-sky-500/20');
+  if (o.chips) { const row = el('div', 'mb-1 flex flex-wrap'); o.chips.forEach(c => row.appendChild(chipEl(c))); b.appendChild(row); }
+  b.appendChild(el('div', 'whitespace-pre-wrap', o.text));
+  if (o.video) { const a = el('a', 'mt-2 inline-flex items-center gap-1 text-sky-300 underline text-sm', '▶ ' + o.video); a.href = '#'; a.addEventListener('click', e => e.preventDefault()); b.appendChild(a); }
+  w.appendChild(b); thread().appendChild(w); scrollThread();
+}
+let typingEl = null;
+function showTyping() { typingEl = el('div', 'flex justify-start msg'); typingEl.appendChild(el('div', 'rounded-2xl px-3 py-2 text-sm bg-sky-500/10 border border-sky-500/20 italic text-neutral-400', 'Myślę...')); thread().appendChild(typingEl); scrollThread(); }
+function hideTyping() { if (typingEl) { typingEl.remove(); typingEl = null; } }
+
+function addContextPill() {
+  thread().appendChild(el('div', 'self-center rounded-full border border-neutral-700 bg-neutral-900 px-3 py-1 text-[11px] text-neutral-400 text-center', 'Kontekst: ' + ARCHER_OLD));
+}
+function applyPlanUpdate() {
+  document.getElementById('ex-archer-name').textContent = ARCHER_NEW;
+  document.getElementById('ex-archer-badge').classList.remove('hidden');
+  const card = document.getElementById('ex-archer');
+  card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
+}
+function resetPlan() {
+  document.getElementById('ex-archer-name').textContent = ARCHER_OLD;
+  document.getElementById('ex-archer-badge').classList.add('hidden');
+  document.getElementById('ex-archer').classList.remove('flash');
+}
+function playScript() {
+  thread().innerHTML = '';
+  addContextPill();
+  setTimeout(() => addUser('Nie wiem, jak wykonać to ćwiczenie. Nie mam też kółek w domu.'), 400);
+  setTimeout(showTyping, 900);
+  setTimeout(() => { hideTyping(); addCoach({ chips: ['Czytam notatki'], text: COACH_1 }); }, 2300);
+  setTimeout(() => addUser('Tak, zamień na wersję na drążku.'), 3700);
+  setTimeout(showTyping, 4100);
+  setTimeout(() => { hideTyping(); addCoach({ chips: ['Zmieniam plan'], text: COACH_2, video: 'Archer pull-up — technika (2:14)' }); applyPlanUpdate(); }, 5700);
+}
+function sendDraft(e) {
+  e.preventDefault();
+  const inp = document.getElementById('draft');
+  const v = inp.value.trim(); if (!v) return;
+  addUser(v); inp.value = '';
+  showTyping();
+  setTimeout(() => { hideTyping(); addCoach({ text: '(makieta) Tutaj odpowiedziałby trener — w realnej wersji odpowiedź streamuje się tak jak na czacie.' }); }, 900);
+}
+
+let played = false;
+function openChat() {
+  const s = document.getElementById('screen');
+  s.classList.remove('hidden'); s.classList.add('flex');
+  if (!played) { played = true; playScript(); }
+}
+function closeChat() {
+  const s = document.getElementById('screen');
+  s.classList.add('hidden'); s.classList.remove('flex');
+}
+function replay() { played = true; resetPlan(); openChat(); playScript(); }
+</script>
+</body>
+</html>

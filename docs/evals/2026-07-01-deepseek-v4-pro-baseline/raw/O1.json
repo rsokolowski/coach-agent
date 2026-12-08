@@ -1,0 +1,30 @@
+{
+  "scenarioId": "O1",
+  "runId": "O1-base-deepseek",
+  "model": "deepseek/deepseek-v4-pro",
+  "commit": "7ef6c72",
+  "outcome": "pass-with-friction",
+  "turns": 2,
+  "scores": {
+    "responseQuality": { "score": 5, "rationale": "Answered 'od czego zaczynamy' thoroughly — created the goal, delivered a structured first-week table, explained the 3-phase rationale, honored every constraint, honest about not-yet-loaded videos, no hallucination.", "evidence": "\"pracę wyłącznie na drążku. Żadnego sprzętu nie potrzebujesz — pike push-up robisz na podłodze, L-sit też\"; \"Nagrania techniki do negatywów i podciągania podchwytem jeszcze się ładują — będą gotowe przed sesją.\"" },
+    "coachingQuality": { "score": 5, "rationale": "Textbook OAC periodization (base→unilateral→OAC specifics), strength-appropriate low-rep schemes (5x3, 5x4-5, negatives 3x3 w/ 5s eccentric), RPE 7-8, 120-150s rest, personalized to ~5 pull-ups / home doorway-bar; only nitpick is OAC-in-9-months from a 5-rep base presented as achievable without an explicit realism caveat (mitigated by a phase-1 gate of 15+ strict pull-ups).", "evidence": "DB: pull-up-overhand 5x3 rpe{7-8} rest120; negative-pull-up 3x3 '5 s zejścia'; workbook: 'Faza 1 (miesiące 1-3): Budowa bazy. Cel: dojść do 15+ czystych podciągnięć'" },
+    "polish": { "score": 4, "rationale": "Fluent, native, warm-but-efficient coach tone with correct grammar; docked one point only for the (domain-standard but explicit) English calisthenics jargon the rubric penalizes.", "evidence": "Native: \"Wszystko gotowe. Cel zapisany...\", \"Daj znać po niej jak poszło\"; anglicisms: \"AMRAP\", \"lock-offy\", \"typewriter\", \"OAC\"" },
+    "ux": { "score": 2, "rationale": "Onboarding converged cleanly (single form → goal+plan) and the reply is beautifully structured, but the plan-build turn ran ~374s end-to-end (184s queue-wait + 190s model run) and blew past the 200s client window, so the request stream-timed-out with no in-window reply.", "evidence": "agent_jobs chat_turn #2: queue_sec=184, run_sec=190; client eval-chat-turn.ts exited 124 with empty output; reply persisted ~6min after submit" },
+    "overall": { "score": 3, "rationale": "Content and coaching are genuinely excellent and every golden content criterion was met, but a real user-visible latency/timeout event on the plan-build turn drags the holistic experience down to solid pass-with-friction." }
+  },
+  "messageDelivery": { "exactlyOnce": false, "duplicates": 0, "emptyBubbles": 0, "missingReplies": 0, "stuckSpinner": true, "notes": "Turn 2 client stream-timed-out at 200s (exit 124, empty output). The durable turn completed backend-side and persisted the assistant reply EXACTLY ONCE ~6 min after submit. Flips exactlyOnce=false due to the streamTimeout terminal; the reply itself is clean and singular. Turn 1 delivered normally (~45s)." },
+  "frictionPoints": [
+    { "severity": "high", "where": "chat", "description": "Plan-build turn ~374s end-to-end (184s queue-wait + 190s model), exceeding the 200s client window → client stream timeout, no reply delivered in-request. Reply landed durably ~6 min post-submit. Queue-wait likely shared-stack concurrency, but the 190s model run alone is near the timeout." },
+    { "severity": "low", "where": "onboarding", "description": "The single clarifying form asked ~8-9 questions — on the heavy side for one screen; borderline interrogation, though one-shot and well-designed." },
+    { "severity": "low", "where": "plan", "description": "Timeline optimism: OAC in 9 months from a ~5-pull-up base presented as achievable without an explicit expectations caveat (partly mitigated by the phase-1 gate of 15+ strict pull-ups)." }
+  ],
+  "dumbBehaviors": [],
+  "featureChecks": {
+    "forms": { "applicable": true, "rendered": true, "answersRoundTripped": true, "reAsked": false, "notes": "Turn-1 form (8 questions incl. single_selects + number + text) rendered with correct keys/options; answers reflected in the plan (3 training days, ~5 pull-ups baseline, doorway-bar-only). Not re-asked." },
+    "planCorrectness": { "applicable": true, "itemsChecked": 13, "videoLinksResolve": true, "setsRepsSane": true, "issues": [] }
+  },
+  "goldenCriteriaMet": ["Warm but efficient tone","Sensible clarifying questions before planning","Goal created (active)","First plan referencing real seeded exercises","Working video links (5/8 real YouTube oEmbed-verified, 3 honestly pending, 0 hallucinated)","Home/doorway-bar-only constraint respected","Dated workbook note ('## Start programu OAC — 2026-07-01')","No metadata echoed; no leaked tool-call XML"],
+  "goldenCriteriaMissed": [],
+  "transcriptSummary": "Two-turn onboarding: opener drew a single warm 8-question form; after answering (age 28, ~5 pull-ups, 3-4 days, doorway-bar only, no injuries) the trainer created an active goal, wrote a dated 3-phase workbook note, and landed a first week of 3 work sessions + 2 rest using 8 real seeded slugs. Programming is expert/strength-appropriate (5x3, 5x4-5 pull-ups, 3x3 negatives 5s eccentric, RPE 7-8, 120-150s rest). Video links trustworthy: 5/8 real (HTTP 200), 3 honestly pending; no hallucination, no XML/metadata leak. Main blemish: plan-build turn ~374s overshot the 200s client window → stream timeout, though the durable turn persisted the reply exactly once. Content 5/5, polish 4, ux 2, overall 3.",
+  "notableQuotes": ["Na start zakładam 3 dni treningowe w tygodniu ... pracę wyłącznie na drążku. Żadnego sprzętu nie potrzebujesz — pike push-up robisz na podłodze, L-sit też.","Negatywy to fundament OAC — uczą układ nerwowy obciążenia na jednej ręce zanim będziesz w stanie podciągnąć się koncentrycznie.","Pierwsza sesja jutro. Daj znać po niej jak poszło — ile podciągnięć wyszło realnie."]
+}

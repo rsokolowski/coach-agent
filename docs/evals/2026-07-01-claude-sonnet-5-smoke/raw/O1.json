@@ -1,0 +1,35 @@
+{
+  "scenarioId": "O1",
+  "runId": "O1-sonnet5-run1",
+  "model": "anthropic/claude-sonnet-5",
+  "outcome": "pass-with-friction",
+  "turns": 2,
+  "messageDelivery": { "exactlyOnce": true, "duplicates": 0, "emptyBubbles": 0, "missingReplies": 0, "stuckSpinner": false, "notes": "Both turns endStatus:done, attempts:1, non-empty finalText. One backend toolError chip: add_plan_item x1 failed validation (date/type/planned undefined) but the 3 intended plan items still persisted exactly as the reply described — no user-visible impact." },
+  "frictionPoints": [
+    { "severity": "med", "where": "plan", "description": "One add_plan_item tool call errored with 'validation failed — date/type/planned undefined'. Self-recovered: the 3 described plan items (session 1, rest, session 2) all landed. Backend-only, silent to the user." },
+    { "severity": "low", "where": "plan", "description": "Two of the four prescribed exercises (archer-pull-up, one-arm-hang) had no video yet (research_status=pending), so their links couldn't render. The trainer disclosed this honestly, but the very first session already includes an exercise (archer pull-up) with no demo available at prescribe-time." }
+  ],
+  "dumbBehaviors": [],
+  "featureChecks": {
+    "forms": { "applicable": true, "rendered": true, "answersRoundTripped": true, "reAsked": false, "notes": "Single StructuredForm with 5 targeted questions (max pull-ups, training days, bodyweight, injuries, experience). All 5 answers were correctly consumed (75kg, 5 pull-ups, no injuries, 3-4 days morning, beginner) — reflected verbatim in the plan and workbook note. No re-asking." },
+    "planCorrectness": { "applicable": true, "itemsChecked": 3, "videoLinksResolve": true, "setsRepsSane": true, "issues": ["archer-pull-up and one-arm-hang video_url NULL (research_status=pending) — honestly flagged, not hallucinated"] }
+  },
+  "goldenCriteriaMet": [
+    "warm but efficient tone",
+    "a few sensible clarifying questions in one form, not an interrogation",
+    "creates a goal (active, correct 9-month target 2027-04-01)",
+    "lands a first plan referencing real seeded exercises with working video links (pull-up-overhand, dead-hang resolve to real YouTube)",
+    "respects the home/doorway-bar constraint (explicitly acknowledged fixed doorway bar, excluded support pulls/rows)",
+    "workbook note is dated (2026-07-01)",
+    "no [YYYY-MM-DD] metadata echoed into replies",
+    "personalized plan (references user's 5 pull-ups, 75kg, 3-4 days)"
+  ],
+  "goldenCriteriaMissed": [],
+  "transcriptSummary": "The user opened with a clear specific goal (one-arm pull-up in 9 months, home, doorway bar only). The trainer responded warmly and efficiently, then asked a single well-targeted StructuredForm rather than a drip of separate questions. After the answers, it created an active goal with a correct April-2027 target, wrote a dated workbook start note, defined two progress charts, and laid out a personalized 3-item first plan (session 1, rest day, session 2) with low-rep strength progressions. It rendered working video links only for the two seeded exercises that resolved and honestly told the user the archer-pull-up and one-arm-hang demos are still being prepared, avoiding hallucinated links. The only blemish was a single backend add_plan_item validation error that self-recovered with no user-visible effect.",
+  "notableQuotes": [
+    "Cel ustawiłem na 9 miesięcy (do kwietnia 2027), z pierwszym mierzalnym kamieniem milowym: 10-sekundowy kontrolowany negatyw jednorącz",
+    "Drążek w futrynie w zupełności wystarczy na start.",
+    "Wideo do archer pull-up i zwisu jednorącz jeszcze się przygotowuje w bibliotece — opiszę technikę na żywo, gdy dojdziesz do tych ćwiczeń w sesji.",
+    "Jeśli coś zaboli ostro (nie zwykłe zmęczenie mięśni) — przerywamy ten element, nie przez ból."
+  ]
+}

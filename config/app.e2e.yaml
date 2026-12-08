@@ -1,0 +1,36 @@
+# E2E config (scripts/e2e.ts isolated stack). Mirrors that script's appEnv:
+# mock on, durable turns on, dev login on, fixed admin + VAPID test values.
+llm:
+  models:
+    gemini-flash:
+      provider: gemini
+      id: gemini-3.5-flash
+      pricing: {input: 1.50, output: 9.00, cachedInput: 0.15}
+  lanes:
+    trainer:  {model: gemini-flash, thinking: medium}
+    eyes:     {model: gemini-flash}
+    clips:    {model: gemini-flash}
+    research: {model: gemini-flash}
+  # delayMs 1200 (not the 20ms dev default): tool chips are now a transient live-only
+  # affordance that clears on `final` (calm-tool-chips). The durable turn-stream server polls
+  # the event log every TURN_STREAM_POLL_MS (1000ms) and ships new events in one batch, so a
+  # turn that finishes inside a single poll window delivers tool_use+tool_result+final together
+  # and the chip is set-then-cleared without ever painting. A per-event delay > the 1s poll
+  # interval GUARANTEES a poll fires between the tool events and the final, so the live-chip
+  # e2e assertions have a real observation window. Tests run in parallel workers, so the
+  # wall-clock cost is modest.
+  mock: {enabled: true, delayMs: 1200}
+budgets: {trainerDailyUsdPerUser: 3, globalDailyUsd: 0, killSwitchFile: null}
+auth: {devLogin: true, allowedEmailsFile: null, adminEmails: [pw-admin@example.test]}
+legal:
+  controllerName: Jan Przykładowy
+  controllerContact: kontakt@example.test
+  controllerLocation: City, Country
+photos: {maxBytesPerUser: 0}
+research: {maxDistinctPerUserDay: 5, youtubeDailyUnitBudget: 8000}
+push:
+  vapidPublicKey: BLwhMSK8iLtKCXxL5lcCjCUExsBSaXUdBzO-KAQrjUPcRk34bJUWU3czSP75yfv5rdfI4wF7lUDqsjV04g6J81w
+  vapidSubject: mailto:e2e@example.test
+chat: {turnMaxMs: 300000}
+jobs: {runnerPollMs: 2000}
+log: {level: warn}

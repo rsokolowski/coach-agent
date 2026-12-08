@@ -1,0 +1,42 @@
+# Eval-harness config (compose.test.yml "fitness-test" stack on :3100, used by the
+# trainer-eval skill). REAL LLM, dev login on, low per-user budget as a backstop.
+# Swap lanes.trainer.model to put a different model under test. Synthetic users only,
+# so the cheap first-party DeepSeek route is fine here (prod pins US/EU zero-retention hosts).
+llm:
+  routingPolicies:
+    deepseek-cn: {only: [deepseek], sort: price, allow_fallbacks: true}
+    us-eu-pinned: {only: [together, novita], data_collection: deny, allow_fallbacks: true}
+  models:
+    deepseek-v4-pro:
+      provider: openrouter
+      id: deepseek/deepseek-v4-pro
+      routing: deepseek-cn
+      pricing: {input: 0.435, output: 0.87, cachedInput: 0}
+    glm-5.2:
+      provider: openrouter
+      id: z-ai/glm-5.2
+      routing: us-eu-pinned
+      pricing: {input: 0.60, output: 2.20, cachedInput: 0.11}
+    gemini-flash:
+      provider: gemini
+      id: gemini-3.5-flash
+      pricing: {input: 1.50, output: 9.00, cachedInput: 0.15}
+  lanes:
+    trainer:    {model: deepseek-v4-pro, thinking: high}
+    compaction: {model: glm-5.2}
+    eyes:       {model: gemini-flash}
+    clips:      {model: gemini-flash}
+    research:   {model: gemini-flash}
+  mock: {enabled: false, delayMs: 20}
+budgets: {trainerDailyUsdPerUser: 2, globalDailyUsd: 0, killSwitchFile: null}
+auth: {devLogin: true, allowedEmailsFile: null, adminEmails: []}
+legal:
+  controllerName: Jan Przykładowy
+  controllerContact: kontakt@example.test
+  controllerLocation: City, Country
+photos: {maxBytesPerUser: 0}
+research: {maxDistinctPerUserDay: 5, youtubeDailyUnitBudget: 8000}
+push: {vapidPublicKey: null, vapidSubject: null}
+chat: {turnMaxMs: 600000}
+jobs: {runnerPollMs: 2000}
+log: {level: info}

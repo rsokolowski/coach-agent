@@ -1,0 +1,44 @@
+# Development config (dev stack on :3000). Secrets stay in .env.local.
+# Ships with the scripted mock LLM ON so the app runs with zero API keys. To use real
+# models: set llm.mock.enabled to false and put GEMINI_API_KEY (+ OPENROUTER_API_KEY for
+# the DeepSeek trainer lane) in .env.local.
+llm:
+  routingPolicies:
+    # First-party DeepSeek (CN) — cheapest host. Dev only: no real user data, so prod's
+    # US/EU zero-retention pin (us-eu-pinned) deliberately does not apply here.
+    deepseek-cn: {only: [deepseek], sort: price, allow_fallbacks: true}
+  models:
+    gemini-flash:
+      provider: gemini
+      id: gemini-3.5-flash
+      pricing: {input: 1.50, output: 9.00, cachedInput: 0.15}
+    gemini-pro:
+      provider: gemini
+      id: gemini-3.1-pro-preview
+      pricing: {input: 2.00, output: 12.00, cachedInput: 0.20}
+    deepseek-v4-pro:
+      provider: openrouter
+      id: deepseek/deepseek-v4-pro
+      routing: deepseek-cn
+      pricing: {input: 0.435, output: 0.87, cachedInput: 0}
+  lanes:
+    # Trainer mimics prod (DeepSeek V4 Pro @ high) so dev turns exercise the same
+    # provider path (reasoning + tool-arg deltas); only the routing pin differs (cost).
+    trainer:  {model: deepseek-v4-pro, thinking: high}
+    eyes:     {model: gemini-flash}
+    clips:    {model: gemini-flash}
+    research: {model: gemini-flash}
+  mock: {enabled: true, delayMs: 20}
+budgets: {trainerDailyUsdPerUser: 3, globalDailyUsd: 0, killSwitchFile: null}
+auth: {devLogin: true, allowedEmailsFile: null, adminEmails: []}
+legal:
+  controllerName: Jan Przykładowy
+  controllerContact: kontakt@example.test
+  controllerLocation: City, Country
+photos: {maxBytesPerUser: 0}
+research: {maxDistinctPerUserDay: 5, youtubeDailyUnitBudget: 8000}
+push: {vapidPublicKey: null, vapidSubject: null}
+# turnMaxMs caps a single background turn before the runner gives up (5 min).
+chat: {turnMaxMs: 300000}
+jobs: {runnerPollMs: 2000}
+log: {level: debug}

@@ -1,0 +1,1 @@
+CREATE INDEX "llm_calls_user_ts_idx" ON "llm_calls" USING btree ("user_id","ts");

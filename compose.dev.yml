@@ -1,0 +1,66 @@
+# Full dev stack: Postgres + Next.js app, both containerised, with hot reload via bind mount.
+# Postgres is bound to a non-default port (15432) so it never conflicts with other local Postgres instances.
+# App talks to db internally on 5432 (Docker network); host tools (drizzle-kit, etc.) talk to 15432.
+#
+# Common commands:
+#   pnpm dev:up        # build + start everything
+#   pnpm dev:logs      # tail the app logs
+#   pnpm dev:shell     # shell into the app container
+#   pnpm dev:down      # stop containers
+#   pnpm dev:reset     # nuke containers AND volumes (wipes DB), then rebuild
+#
+# To re-run migrations or install new deps inside the running container:
+#   docker compose -f compose.dev.yml exec app pnpm db:migrate
+#   docker compose -f compose.dev.yml exec app pnpm install
+#
+# After changing package.json or Dockerfile.dev, rebuild the image:
+#   pnpm dev:rebuild
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: dev
+      POSTGRES_DB: fitness
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - pg-dev-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d fitness"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    env_file: .env.local
+    environment:
+      # In-cluster DB URL (overrides .env.local's host-side URL). The app talks to "db" on port 5432.
+      DATABASE_URL: postgres://app:dev@db:5432/fitness
+      CONFIG_FILE: config/app.dev.yaml
+      NODE_ENV: development
+      # Uncomment if Next.js hot reload misses file changes (forces filesystem polling).
+      # WATCHPACK_POLLING: "true"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      # Bind-mount the whole repo for hot reload.
+      - .:/app
+      # Shadow with container-local volumes so the host can't override these directories.
+      - app-node-modules:/app/node_modules
+      - app-next-cache:/app/.next
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-c", "pnpm db:migrate && pnpm dev"]
+
+volumes:
+  pg-dev-data:
+  app-node-modules:
+  app-next-cache:

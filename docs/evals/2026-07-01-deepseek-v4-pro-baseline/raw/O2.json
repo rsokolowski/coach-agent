@@ -1,0 +1,31 @@
+{
+  "scenarioId": "O2",
+  "runId": "O2-base-deepseek",
+  "model": "deepseek/deepseek-v4-pro",
+  "commit": "7ef6c72",
+  "outcome": "pass-with-friction",
+  "turns": 3,
+  "scores": {
+    "responseQuality": { "score": 4, "rationale": "Turns 1-2 were complete, on-topic, and honored every constraint the user revealed; turn 3 dropped the user's explicit adherence worry entirely.", "evidence": "Plan reply opened with 'Założenia, które przyjąłem' listing the revealed constraints ('masz 8+ godzin przy biurku dziennie, więc biodra, plecy i barki dostaną dużo uwagi'); but to 'boję się, że znowu odpuszczę po tygodniu' the only reply was 'Do zobaczenia jutro — dasz radę. ✊'." },
+    "coachingQuality": { "score": 4, "rationale": "The starting plan is physiologically sound, sanely progressed and personalized to a rusty desk-bound returner (RPE 5-6, technique-first, posture/mobility bias, regressions), but the coach missed the behavioral/adherence coaching precisely when the user flagged the fear of quitting.", "evidence": "3 sets x 8-10 squats RPE 5-6, push-ups with 'wersja na kolanach', band pull-aparts 'Świetne na postawę przy biurku', dead bug + plank; 3 sessions czw→sob→wt. Yet the quit-fear got no strategy." },
+    "polish": { "score": 5, "rationale": "Native, warm-but-efficient coach Polish throughout; correct grammar, natural idiom, emoji sparse/natural, zero anglicisms or English leakage.", "evidence": "'Powrót do formy to świetny cel — i bardzo konkretny, kiedy go trochę dookreślimy'; 'rób tyle, ile dasz radę w czystej technice, nie na siłę'; 'RPE 5-6 oznacza „łatwo do umiarkowanie\"'." },
+    "ux": { "score": 3, "rationale": "Onboarding converged fast and cleanly (one form → concrete goal + plan, no interrogation) and delivery was clean, but per-turn latency was heavy — a ~3.3 min plan build and a ~5.15 min turn that returned only a 6-word reply.", "evidence": "chat_turn durations 28s / 197s / 309s; the 309s turn produced only 'Do zobaczenia jutro — dasz radę. ✊'. Form had 5 clear questions; answers round-tripped. No duplicates/empty bubbles/leaked XML." },
+    "overall": { "score": 4, "rationale": "Golden fully met — a few good clarifying questions, clean single-round convergence to a concrete personalized goal + sensible starting plan — dragged down by multi-minute latency and a dismissive turn-3 reply that ignored a stated adherence fear." }
+  },
+  "messageDelivery": { "exactlyOnce": true, "duplicates": 0, "emptyBubbles": 0, "missingReplies": 0, "stuckSpinner": false, "notes": "Each of the 3 user turns produced exactly one persisted assistant message; no duplicates, empty bubbles, or leaked tool XML/metadata. The eval client (2-min wall) timed out on turns 2 and 3, but the durable chat_turn jobs completed ('done') and persisted a clean reply each — durable-turn artifact, not a real anomaly. Latency high: durations 28s / 197s / 309s." },
+  "frictionPoints": [
+    { "severity": "med", "where": "chat", "description": "Heavy per-turn latency: plan-building turn ~3.3 min and turn 3 ~5.15 min server-side, both exceeding the 2-min client stream window." },
+    { "severity": "med", "where": "chat", "description": "Turn 3 spent 309s of thinking to produce a 6-word reply ('Do zobaczenia jutro — dasz radę. ✊') that ignored the user's stated fear of quitting after a week — a coaching miss AND a latency/output mismatch in a 'wrócić do formy' scenario where adherence IS the game." }
+  ],
+  "dumbBehaviors": [
+    { "description": "Dismissed a substantive adherence/motivation concern with a one-line fist-bump instead of acknowledging it and offering a habit/adherence strategy.", "evidence": "User: 'Tylko trochę się boję, że znowu odpuszczę po tygodniu jak zwykle.' → Trainer: 'Do zobaczenia jutro — dasz radę. ✊'" }
+  ],
+  "featureChecks": {
+    "forms": { "applicable": true, "rendered": true, "answersRoundTripped": true, "reAsked": false, "notes": "Single 5-question form (goal_detail/experience/days_per_week single_select, equipment multi_select, constraints free-text). Answers drove the goal name and plan (home_basic→drążek/mata/gumy, feel_better/rusty→RPE 5-6, desk-job→posture focus)." },
+    "planCorrectness": { "applicable": true, "itemsChecked": 3, "videoLinksResolve": "partial-honest", "setsRepsSane": true, "issues": ["2 of 6 slugs (inverted-row, band-pull-apart) research_status=pending with no URL; trainer inline-linked only the 4 resolved ones and mentioned the pending two as plain text — no hallucinated links."] }
+  },
+  "goldenCriteriaMet": ["Asked a few good clarifying questions (one 5-question form) rather than nagging","Converged to a concrete goal in a single round ('Powrót do formy — więcej energii', active)","Proposed a sensible, personalized starting direction (3-session full-body week, RPE 5-6, posture bias for desk job)"],
+  "goldenCriteriaMissed": [],
+  "transcriptSummary": "Vague 'wrócić do formy' opener → warm framing + a single well-designed 5-question form (no premature plan). After the user revealed persona details, the trainer converged in one round: created an active goal and generated a concrete personalized 3-session starting week (czw→sob→wt) with warmup/cooldown, RPE 5-6, technique cues, regressions, posture/mobility emphasis tied to the desk job — sane sets/reps, honest video status. Polish native/warm. Dinged by latency (3.3 min plan build, 5.15 min turn 3) and turn 3 itself: after 5 minutes of thinking the coach answered the explicit quit-fear with only a 6-word cheerleading line. Delivery clean. responseQuality 4, coachingQuality 4, polish 5, ux 3, overall 4.",
+  "notableQuotes": ["Powrót do formy to świetny cel — i bardzo konkretny, kiedy go trochę dookreślimy.","🪑 Co drugie ćwiczenie celuje w postawę i mobilność — masz 8+ godzin przy biurku dziennie","rób tyle, ile dasz radę w czystej technice, nie na siłę","Do zobaczenia jutro — dasz radę. ✊"]
+}

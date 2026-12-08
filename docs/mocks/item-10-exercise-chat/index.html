@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Item #10 — makiety: rozmowa o ćwiczeniu w sesji</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.16/dist/index.global.js" integrity="sha384-CupcnpRPGKuEGGXTLCJOB/LtgZz1+ak44ldRJNT1XaLZdfrrG9MHDos5mKjLZx32" crossorigin="anonymous"></script>
+</head>
+<body class="bg-neutral-950 text-neutral-100 min-h-screen">
+<main class="max-w-2xl mx-auto px-4 py-8 flex flex-col gap-6">
+  <header class="flex flex-col gap-2">
+    <p class="text-xs uppercase tracking-wider text-violet-300">Feedback item #10 — makiety do decyzji</p>
+    <h1 class="text-2xl font-semibold">Rozmowa z trenerem o ćwiczeniu, bez opuszczania sesji</h1>
+    <p class="text-sm text-neutral-300">
+      Trzy warianty tej samej funkcji. W każdym: przycisk <span class="text-sky-400">💬 Zapytaj trenera</span> przy
+      ćwiczeniu otwiera rozmowę z kontekstem ćwiczenia; rozmowa kończy się podmianą ćwiczenia w planie
+      (karta podświetla się na bursztynowo). Wpisane sety przeżywają rozmowę we wszystkich wariantach —
+      strona nigdy się nie przeładowuje. Pokazany jest też link <span class="text-neutral-400">▶ wideo: technika</span>
+      przy każdym ćwiczeniu (część 2 — baza ćwiczeń).
+    </p>
+    <p class="text-xs text-neutral-500">
+      Najlepiej oglądać w widoku mobilnym (DevTools → device toolbar, np. iPhone). Rozmowa odtwarza się
+      automatycznie przy pierwszym otwarciu; „odtwórz rozmowę” na fioletowym pasku puszcza ją ponownie.
+      Pole tekstowe działa — własna wiadomość dostaje zaślepkową odpowiedź.
+    </p>
+  </header>
+
+  <a href="a-bottom-sheet.html" class="rounded-xl border border-neutral-800 bg-neutral-900/40 p-4 flex flex-col gap-1 hover:border-sky-500/50">
+    <p class="font-semibold text-sky-300">A — wysuwany panel (bottom sheet)</p>
+    <p class="text-sm text-neutral-300">Panel zajmuje ~78% ekranu, sesja zostaje widoczna u góry. Standardowy wzorzec mobilny; zamknięcie jednym gestem.</p>
+    <p class="text-xs text-neutral-500">+ szybkie wejście/wyjście, czuć że to „nakładka na sesję” · − mniej miejsca na dłuższą rozmowę</p>
+  </a>
+
+  <a href="b-inline.html" class="rounded-xl border border-neutral-800 bg-neutral-900/40 p-4 flex flex-col gap-1 hover:border-sky-500/50">
+    <p class="font-semibold text-sky-300">B — rozmowa rozwijana w karcie ćwiczenia</p>
+    <p class="text-sm text-neutral-300">Wątek rozwija się wewnątrz karty, pod setami. Zero zmiany kontekstu — widzisz sety i rozmowę naraz.</p>
+    <p class="text-xs text-neutral-500">+ wszystko w jednym miejscu · − ciasno przy dłuższej rozmowie, karta mocno rośnie i rozpycha stronę</p>
+  </a>
+
+  <a href="c-fullscreen.html" class="rounded-xl border border-neutral-800 bg-neutral-900/40 p-4 flex flex-col gap-1 hover:border-sky-500/50">
+    <p class="font-semibold text-sky-300">C — pełnoekranowa rozmowa</p>
+    <p class="text-sm text-neutral-300">Rozmowa przejmuje cały ekran z nagłówkiem „← Wróć do sesji”. Najwięcej miejsca, najbliżej zwykłego czatu.</p>
+    <p class="text-xs text-neutral-500">+ komfort długiej rozmowy · − sesja całkowicie znika z oczu (stan i tak przeżywa — to nadal nakładka, nie nawigacja)</p>
+  </a>
+
+  <footer class="text-xs text-neutral-500 border-t border-neutral-800 pt-4 flex flex-col gap-1">
+    <p>Wspólne dla wszystkich wariantów (do osobnego potwierdzenia):</p>
+    <ul class="list-disc pl-5 flex flex-col gap-0.5">
+      <li>pigułka „Kontekst: …” na początku wątku — czy tak oznaczać rozmowę o ćwiczeniu?</li>
+      <li>plakietka „zaktualizowane przez trenera” + bursztynowy błysk po zmianie planu</li>
+      <li>rozmowa trafia do wspólnej historii czatu (zakładka Czat)</li>
+      <li>link „▶ wideo: technika” przy ćwiczeniu — zasilany z bazy ćwiczeń (część 2)</li>
+    </ul>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+allowBuilds:
+  '@google/genai': true
+  '@parcel/watcher': true
+  '@swc/core': true
+  cpu-features: false
+  esbuild: true
+  msw: false
+  protobufjs: true
+  sharp: true
+  ssh2: false
+  unrs-resolver: true

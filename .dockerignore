@@ -1,0 +1,16 @@
+node_modules
+.next
+.git
+.env*
+local-data
+*.log
+.DS_Store
+.superpowers
+docs
+README.md
+e2e
+tests
+test-results
+playwright.config.ts
+compose*.yml
+Dockerfile*

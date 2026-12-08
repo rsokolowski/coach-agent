@@ -1,0 +1,1 @@
+ALTER TABLE "user_state" ADD COLUMN "notify_prompt_muted_at" timestamp with time zone;

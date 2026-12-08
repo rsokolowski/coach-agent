@@ -1,0 +1,59 @@
+# PRODUCTION config TEMPLATE. Copy to config/app.prod.yaml (or any path) and point
+# CONFIG_FILE at it. Model choices below are the ones the live deployment runs —
+# see docs/model-selection.md for how each lane's model was picked.
+# Secrets (API keys, AUTH_SECRET, VAPID private key) stay in the server .env, never here.
+llm:
+  routingPolicies:
+    # GDPR region pin for health data: non-empty `only` is load-bearing.
+    us-eu-pinned: {only: [together, novita], data_collection: deny, allow_fallbacks: true}
+  models:
+    deepseek-v4-pro:
+      provider: openrouter
+      id: deepseek/deepseek-v4-pro
+      routing: us-eu-pinned
+      pricing: {input: 0.435, output: 0.87, cachedInput: 0}
+    glm-5.2:
+      provider: openrouter
+      id: z-ai/glm-5.2
+      routing: us-eu-pinned
+      # Verified 2026-07-10 against openrouter.ai/z-ai/glm-5.2: the page showed a
+      # temporary 45%-off promo ($0.77 in / $2.42 out, no cached rate published) —
+      # ambiguous vs. the standard list tier, so keeping the standard-tier estimate.
+      pricing: {input: 0.60, output: 2.20, cachedInput: 0.11}
+    gemini-flash:
+      provider: gemini
+      id: gemini-3.5-flash
+      pricing: {input: 1.50, output: 9.00, cachedInput: 0.15}
+    gemini-pro:
+      provider: gemini
+      id: gemini-3.1-pro-preview
+      pricing: {input: 2.00, output: 12.00, cachedInput: 0.20}
+  lanes:
+    trainer:    {model: deepseek-v4-pro, thinking: high}
+    compaction: {model: glm-5.2}
+    eyes:       {model: gemini-flash}
+    clips:      {model: gemini-flash}
+    research:   {model: gemini-flash}
+  mock: {enabled: false}
+budgets:
+  trainerDailyUsdPerUser: 3
+  globalDailyUsd: 30
+  killSwitchFile: /data/kill-switch
+auth:
+  devLogin: false
+  allowedEmailsFile: /data/allowed-emails.txt
+  adminEmails: [admin@example.com]
+legal:
+  # Public data controller identity (GDPR Art. 13/14), rendered on /privacy.
+  controllerName: Your Name or Company
+  controllerContact: privacy@example.com
+  controllerLocation: City, Country
+photos: {maxBytesPerUser: 1073741824}
+research: {maxDistinctPerUserDay: 5, youtubeDailyUnitBudget: 8000}
+push:
+  # Web-push VAPID public half + subject; the private key stays in the server .env.
+  vapidPublicKey: null   # generate with: npx web-push generate-vapid-keys
+  vapidSubject: mailto:admin@example.com
+chat: {turnMaxMs: 300000}
+jobs: {runnerPollMs: 2000}
+log: {level: info}

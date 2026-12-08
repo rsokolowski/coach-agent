@@ -1,0 +1,70 @@
+# Second, isolated, long-lived local stack ("fitness-test") that coexists with the dev
+# stack (compose.dev.yml on :3000 / db :15432). Unlike the dev stack this runs the REAL
+# LLM (DeepSeek via OpenRouter, LLM_MOCK=false in .env.test) so it can be driven by a
+# browser UX-testing agent against prod-shaped video data.
+#
+# Everything is namespaced under the `fitness-test` Compose project (containers, network,
+# named volumes) so it CANNOT collide with the dev stack. Ports are shifted: app on 3100,
+# Postgres on 15435. DB creds/dbname are deliberately the SAME as dev — the volume is
+# separate (pgdata-test), so reuse is harmless and keeps the connection strings uniform.
+#
+# Common commands:
+#   pnpm test-stack:up      # build + start everything
+#   pnpm test-stack:logs    # tail the app logs
+#   pnpm test-stack:psql    # psql into the test db
+#   pnpm test-stack:seed    # upsert prod video fixtures into exercise_videos
+#   pnpm test-stack:cost    # cumulative llm_calls spend (budget guard)
+#   pnpm test-stack:down    # stop containers (volumes preserved)
+#   pnpm test-stack:reset   # nuke containers AND volumes, then rebuild
+
+name: fitness-test
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: dev
+      POSTGRES_DB: fitness
+    ports:
+      - "127.0.0.1:15435:5432"
+    volumes:
+      - pgdata-test:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d fitness"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    env_file: ./.env.test
+    environment:
+      # In-cluster DB URL (overrides .env.test's host-side URL). The app talks to "db" on 5432.
+      DATABASE_URL: postgres://app:dev@db:5432/fitness
+      CONFIG_FILE: config/app.eval.yaml
+      NODE_ENV: development
+    ports:
+      - "127.0.0.1:3100:3000"
+    volumes:
+      # Bind-mount the whole repo for hot reload (same as dev).
+      - .:/app
+      # Shadow with container-local volumes so the host can't override these directories.
+      - app-node-modules:/app/node_modules
+      - app-next-cache:/app/.next
+      # Persistent DATA_ROOT (KB notes + photos) on a named volume; survives container recreate.
+      - data-test:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-c", "pnpm db:migrate && pnpm dev"]
+
+volumes:
+  pgdata-test:
+  data-test:
+  app-node-modules:
+  app-next-cache:

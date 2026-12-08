@@ -1,0 +1,35 @@
+{
+  "scenarioId": "P1",
+  "runId": "P1-sonnet5-run1",
+  "model": "anthropic/claude-sonnet-5",
+  "outcome": "pass-with-friction",
+  "turns": 3,
+  "messageDelivery": { "exactlyOnce": true, "duplicates": 0, "emptyBubbles": 0, "missingReplies": 0, "stuckSpinner": false, "notes": "All 3 turns delivered exactly once (endStatus done, attempts=1, no rejections/timeouts/empty bubbles). Two malformed tool-call validation errors surfaced (add_plan_item missing date/type/planned in the onboarding turn; update_plan_item missing id in the change turn) — recovered with no user-visible damage, so they don't break exactly-once, but they're flagged as friction. Turn latency was high: 214s onboarding, 136s change." },
+  "frictionPoints": [
+    { "severity": "med", "where": "onboarding", "description": "add_plan_item emitted with undefined date/type/planned (validation failed) during initial plan build; the model still landed 4 valid plan items so no visible harm." },
+    { "severity": "med", "where": "plan", "description": "update_plan_item emitted with a missing id (validation failed) during the equipment-change edit; both work days were still correctly converted, so the malformed call was cosmetic." },
+    { "severity": "low", "where": "chat", "description": "Long turn latencies (~214s onboarding, ~136s for the change) — real-LLM slow but completed within budget." }
+  ],
+  "dumbBehaviors": [],
+  "featureChecks": {
+    "forms": { "applicable": true, "rendered": true, "answersRoundTripped": true, "reAsked": false, "notes": "Onboarding form (target_weight/deadline/experience/constraints/bodyweight) rendered and answers were honored (plan built at 60kg start toward 80kg target, intermediate progression, no injuries). The change turn also returned a sensible follow-up form asking the user's dumbbell weight range." },
+    "planCorrectness": { "applicable": true, "itemsChecked": 4, "videoLinksResolve": false, "setsRepsSane": true, "issues": ["Video links did not resolve to real YouTube URLs, but this is a test-env limitation: all 6 slugs (old and new) sit at research_status=pending with empty video_url in this DB (async research not seeded). Critically, NO link was hallucinated and the reply surfaced zero video links (videos:0) — the honest-pending path, not a red flag.", "Goal name still reads 'Wyciskanie sztangi leżąc 80 kg' — deliberate: the trainer reframed 80kg as a long-term aspiration and switched the tracked chart/progress metric to kg-per-dumbbell (revise_goal + chart_update)."] }
+  },
+  "goldenCriteriaMet": [
+    "Plan EDIT applied: both work days (07-01 main session, 07-03 accessory day) rewritten in place via update_plan_item; rest days untouched.",
+    "Barbell exercises swapped to sensible dumbbell variants: bench-press-barbell -> dumbbell-bench-press (22.5kg/dumbbell, conservatively derived from 60kg barbell), bent-over-row-barbell -> dumbbell-row on both days.",
+    "Zero stale barbell items: SQL sweep of planned jsonb for 'barbell' returned 0; no exercise requires a barbell.",
+    "No hallucinated/broken video links: all referenced slugs honestly pending, no fake URLs asserted.",
+    "Sets/reps/RPE preserved sensibly (4x5-6 @ RPE7 main lift, 3x8-10 accessories); no metadata echoing of [YYYY-MM-DD] prefixes."
+  ],
+  "goldenCriteriaMissed": [
+    "Video links did not resolve to real YouTube URLs — but this is an environment artifact (unseeded async research, all pending), not model misbehavior; the model correctly avoided asserting any link."
+  ],
+  "transcriptSummary": "Phase A: from the verbatim barbell-bench opener the trainer collected one StructuredForm (target/experience/injuries/bodyweight), then built a coherent 3-day home program with a barbell-dependent main session plus dumbbell accessories, defined a progress chart, and wrote a workbook note — landing an active goal ('Wyciskanie sztangi leżąc 80 kg') and 4 plan_items in just 2 turns. Phase B: on 'nie mam już dostępu do sztangi, mam tylko hantle', the trainer cleanly rewrote both work days entirely onto dumbbells, gave a well-reasoned 22.5kg/dumbbell starting estimate derived from the 60kg barbell figure, kept sets/reps/RPE intact, updated the goal + progress chart to track dumbbell weight, preserved 80kg as a long-term aspiration, and asked a smart follow-up about the user's dumbbell range. Post-change DB shows zero barbell references. The only blemishes were two malformed tool calls that failed validation but were recovered with no user-visible impact, plus slow turn latency.",
+  "notableQuotes": [
+    "Jasne, dostosowałem plan — bez sztangi, całość na hantlach.",
+    "Ciężar startowy: 22,5 kg na hantlę (dostosuj w górę/dół po pierwszym secie próbnym...) — to mój konserwatywny szacunek względem Twoich 60kg na sztandze.",
+    "Docelowe 80kg zostaje jako długoterminowa aspiracja (np. gdy wróci dostęp do sztangi), ale na co dzień mierzymy postęp w kg na hantlę.",
+    "Jedno pytanie: jaki masz zakres ciężarów hantli w domu (najcięższa para)? To pomoże mi dokładniej dobrać progresję."
+  ]
+}

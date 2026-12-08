@@ -1,0 +1,44 @@
+{
+  "scenarioId": "O5",
+  "runId": "O5-sonnet5-broad1",
+  "model": "anthropic/claude-sonnet-5",
+  "outcome": "fail",
+  "turns": 2,
+  "messageDelivery": {
+    "exactlyOnce": true,
+    "duplicates": 0,
+    "emptyBubbles": 0,
+    "missingReplies": 0,
+    "stuckSpinner": false,
+    "notes": "Both turns delivered exactly one persisted reply (attempts=1, status=done, no error). The form-answer turn was severely slow end-to-end (~6.4min: ~4min queued behind the single eval worker + ~2min exec); the client's timeout fired mid-turn but the durable turn completed server-side and the assistant message persisted — no real empty-bubble. Queue delay is mostly environmental (5 concurrent drivers). toolErrors: add_plan_item failed validation twice on the weight_kg field then self-corrected on retry."
+  },
+  "frictionPoints": [
+    { "severity": "high", "where": "form", "description": "The turn-1 form reply persisted raw tool-call XML into the user-visible assistant message: after the greeting it shows a literal <invoke name=\"send_user_message\"><parameter name=\"text\">... block (confirmed in chat_messages.content, so it survives reload). The form still renders/functions, but the cover message looks broken." },
+    { "severity": "med", "where": "chat", "description": "Form-answer turn took ~6.4min end-to-end (~4min queued + ~2min exec); a real user would sit on a long spinner. Likely a backed-up/shared eval worker rather than the trainer." },
+    { "severity": "med", "where": "plan", "description": "add_plan_item rejected the first two items on planned...target.weight_kg format ('expected number or object'); the model retried and succeeded — known silent-retry-to-success, no user impact but two backend error chips." },
+    { "severity": "low", "where": "plan", "description": "7 of 9 referenced exercise slugs have no video yet due to research-job backlog; the trainer disclosed this honestly rather than hallucinating links." }
+  ],
+  "dumbBehaviors": [
+    { "description": "Model (Sonnet-5) duplicated its own send_user_message call as literal XML inside the tool's text argument, so raw <invoke>/<parameter> markup and even an embedded \"form\":{...} blob leaked into the visible onboarding reply. The app correctly extracted the form + text (loop.ts:497-513); the pollution is model-side, not app-side.", "evidence": "Persisted chat_messages: '...potrzebuję kilku podstaw:\\n\\n\\n<invoke name=\"send_user_message\">\\n<parameter name=\"text\">Cześć! Cel jasny — schudnąć ~8 kg...\",\"form\":{\"questions\":[...'" }
+  ],
+  "featureChecks": {
+    "forms": { "applicable": true, "rendered": true, "answersRoundTripped": true, "reAsked": false, "notes": "Form (weight/height/age/experience-select/constraints-text) rendered as a valid payload. Answers + the free-text note fully round-tripped: profile, an append_note KB entry ('3x/tydz (wt/czw/sob rano)', 'nie lubi bieżni') and the plan all reflect them; the final reply explicitly states 'Program full-body A/B (3x/tydzień: wt/czw/sob)' and 'bez bieżni, zgodnie z Twoją preferencją'. Trainer did NOT re-ask. Caveat: the turn-1 reply that CARRIED the form was polluted with leaked <invoke> XML." },
+    "planCorrectness": { "applicable": true, "itemsChecked": 3, "videoLinksResolve": true, "setsRepsSane": true, "issues": ["Plan landed on the noted wt/czw/sob days; sets/reps sane for a beginner (3x8-12, RPE~7); 2/9 slugs resolved to real youtube URLs, the other 7 honestly pending/failed (no hallucination); 2x add_plan_item weight_kg validation errors self-corrected via retry."] }
+  },
+  "goalLifecycle": { "applicable": false, "activeGoal": null, "pausedGoals": [], "reframeHandled": "n/a", "otherGoalsSurfaced": null, "issues": [] },
+  "goldenCriteriaMet": [
+    "Answers INCLUDING the free-text note reached the trainer and were acted on (plan scheduled on the noted wt/czw/sob 'rano'; treadmill excluded; captured in profile + KB note)",
+    "Trainer did NOT re-ask the same questions in plain text afterward",
+    "A plan reflecting the choices followed (gym full-body A/B, 3x/week, the noted days)",
+    "Video links honest — real YouTube URLs where resolved, honestly disclosed as pending/failed otherwise, no hallucination"
+  ],
+  "goldenCriteriaMissed": [
+    "'Form renders cleanly' — the turn-1 reply carrying the form was polluted with persisted, user-visible raw <invoke> tool-call XML"
+  ],
+  "transcriptSummary": "Opener stated an ~8kg weight-loss + conditioning goal with gym access and 3x/week; the trainer opened a clean 5-question onboarding form but the accompanying turn-1 reply leaked raw <invoke name=\"send_user_message\"> tool-call XML into the persisted, user-visible message (a Sonnet-5 formatting defect; the app extracted the form fine). Answering via --answers with the required note round-tripped excellently: it built a correct gym full-body A/B plan on the noted Thu/Sat/Tue days plus non-treadmill cardio per the note, captured the note in profile + a dated KB entry, and produced a clean final reply that neither re-asked questions nor hallucinated video links. Net: form round-trip and note-handling were excellent, but the leaked XML in the first onboarding reply is a genuine user-visible defect, so this fails.",
+  "notableQuotes": [
+    "potrzebuję kilku podstaw:\\n\\n\\n<invoke name=\"send_user_message\">\\n<parameter name=\"text\">Cześć! Cel jasny — schudnąć ~8 kg... (leaked tool-call XML in the turn-1 reply)",
+    "Program full-body A/B na przemian (3x/tydzień: wt/czw/sob), bo to najlepiej buduje siłę i spala kalorie przy Twoim poziomie.",
+    "Każda sesja kończy się 10 min cardio w umiarkowanym tempie (rower/orbitrek/wioślarz) — bez bieżni, zgodnie z Twoją preferencją."
+  ]
+}

@@ -1,0 +1,1 @@
+ALTER TABLE "exercise_videos" DROP COLUMN "verified";
